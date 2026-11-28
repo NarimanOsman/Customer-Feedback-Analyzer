@@ -28,3 +28,20 @@ def clean_text(text):
     words = basic_clean(text).split()
     words = [lemmatizer.lemmatize(w) for w in words if w not in stop_words]
     return " ".join(words)
+
+
+
+import numpy as np
+
+
+def predict_sentiment(bundle, vectorizer, texts):
+    cleaned = [basic_clean(t) for t in texts]
+    vectors = vectorizer.transform(cleaned)
+
+    proba = bundle["model"].predict_proba(vectors)
+    adjusted = proba / (bundle["priors"] ** bundle["power"])
+    adjusted = adjusted / adjusted.sum(axis=1, keepdims=True)
+
+    labels = bundle["model"].classes_[np.argmax(adjusted, axis=1)]
+    confidence = adjusted.max(axis=1)
+    return labels, confidence, adjusted

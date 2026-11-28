@@ -1,4 +1,26 @@
+# Virtual environments (rebuilt from requirements.txt)
 venv/
+.venv/
+
+# Python cache files
 __pycache__/
+*.pyc
+
+# Jupyter autosave copies
+.ipynb_checkpoints/
+
+# Big dataset files (too large for GitHub)
 data/Reviews.csv
 data/reviews.json
+
+# Old baseline model, no longer used by the app
+model/sentiment_model.joblib
+
+# Passwords and keys
+.env
+.streamlit/secrets.toml
+
+# Editor and system files
+.vscode/
+.DS_Store
+Thumbs.db
