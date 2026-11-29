@@ -1,47 +1,27 @@
-import re
-import nltk
-from nltk.corpus import stopwords
-from nltk.stem import WordNetLemmatizer
+import re                # pattern tool, used to clean the text
 
-nltk.download("stopwords", quiet=True)
-nltk.download("wordnet", quiet=True)
-
-lemmatizer = WordNetLemmatizer()
-
-keep_words = {"no", "nor", "not", "never", "very", "too", "against"}
-stop_words = {
-    w for w in stopwords.words("english")
-    if w not in keep_words and "n't" not in w
-}
+import numpy as np       # number arrays, used for the prediction math
 
 
 def basic_clean(text):
-    text = str(text)
-    text = re.sub(r"<.*?>", " ", text)
-    text = re.sub(r"http\S+", " ", text)
-    text = re.sub(r"[^a-zA-Z' ]", " ", text)
-    text = re.sub(r"\s+", " ", text)
-    return text.lower().strip()
-
-
-def clean_text(text):
-    words = basic_clean(text).split()
-    words = [lemmatizer.lemmatize(w) for w in words if w not in stop_words]
-    return " ".join(words)
-
-
-
-import numpy as np
+    # The exact cleaning the model was trained with
+    text = str(text)                          # make sure it is text, even if a value is odd
+    text = re.sub(r"<.*?>", " ", text)        # remove HTML tags like <br />
+    text = re.sub(r"http\S+", " ", text)      # remove web links
+    text = re.sub(r"[^a-zA-Z' ]", " ", text)  # keep only letters, apostrophes and spaces
+    text = re.sub(r"\s+", " ", text)          # squeeze repeated spaces into one
+    return text.lower().strip()               # lowercase and trim the ends
 
 
 def predict_sentiment(bundle, vectorizer, texts):
-    cleaned = [basic_clean(t) for t in texts]
-    vectors = vectorizer.transform(cleaned)
+    # Predict the sentiment of a list of raw reviews
+    cleaned = [basic_clean(t) for t in texts]       # clean every review the same way as in training
+    vectors = vectorizer.transform(cleaned)         # turn the text into numbers
 
-    proba = bundle["model"].predict_proba(vectors)
-    adjusted = proba / (bundle["priors"] ** bundle["power"])
-    adjusted = adjusted / adjusted.sum(axis=1, keepdims=True)
+    proba = bundle["model"].predict_proba(vectors)  # three probabilities per review
+    adjusted = proba / (bundle["priors"] ** bundle["power"])             # boost the rarer classes
+    adjusted = adjusted / adjusted.sum(axis=1, keepdims=True)            # rescale so each row adds up to 1
 
-    labels = bundle["model"].classes_[np.argmax(adjusted, axis=1)]
-    confidence = adjusted.max(axis=1)
+    labels = bundle["model"].classes_[np.argmax(adjusted, axis=1)]       # the winning class for each review
+    confidence = adjusted.max(axis=1)                                    # the score of the winning class
     return labels, confidence, adjusted
