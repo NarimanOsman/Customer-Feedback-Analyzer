@@ -286,99 +286,97 @@ tab_single, tab_file, tab_about = st.tabs(["Single review", "Analyze a file", "A
 
 # ---------------- Tab 1: single review ----------------
 with tab_single:
-    review = st.text_area("Paste a customer review", height=150,
-                          placeholder="e.g. The coffee was great but the delivery was late")
+    st.markdown("### Analyze an individual review")
+    st.caption("Enter a customer review below to find out whether it sounds positive, neutral or negative.")
+
+    review = st.text_area(
+        "Customer review",
+        height=140,
+        placeholder="For example: The coffee was great, but the delivery was late.",
+        label_visibility="collapsed",   # the heading above already explains the box
+    )
 
     if st.button("Analyze review", type="primary"):
-        if review.strip() == "":
-            st.warning("Please paste a review first.")
+        if not review.strip():
+            st.warning("Please enter a review before running the analysis.")
         else:
             labels, confidence, scores = predict_sentiment(bundle, vectorizer, [review])
             label = labels[0]
+            conf_value = round(float(confidence[0]) * 100)
+
+            st.markdown("### Analysis result")
             # Result card: big face, the sentiment name and the confidence
             st.markdown(
                 '<div class="result-card">'
                 '<div class="result-emoji">' + EMOJI[label] + '</div>'
                 '<div><div class="result-label">' + label.capitalize() + '</div>'
-                '<div class="result-conf">Confidence: ' + str(round(confidence[0] * 100)) + '%</div></div>'
+                '<div class="result-conf">Confidence: ' + str(conf_value) + '%</div></div>'
                 '</div>',
                 unsafe_allow_html=True)
 
             # Bar chart of the three scores; a mixed review shows spread-out bars
+            st.markdown("#### Prediction scores")
             score_table = pd.DataFrame({"score": scores[0]}, index=bundle["model"].classes_)
             st.bar_chart(score_table, color="#FFC93C")
 
 # ---------------- Tab 2: file upload ----------------
 with tab_file:
+    st.markdown("### Analyze multiple reviews")
     render_file_tab()
 
 # ---------------- Tab 3: about ----------------
 with tab_about:
-    st.subheader("About the Application")
+    st.markdown("### About the application")
     st.write(
-        "This application is a customer feedback analysis tool designed to help businesses "
-        "understand customer opinions, satisfaction levels and recurring concerns through "
-        "written reviews. It uses Natural Language Processing (NLP) and machine learning "
-        "to classify customer feedback into three sentiment categories: **Positive, Neutral "
-        "and Negative**.\n\n"
-        "Users can analyze individual reviews or upload a dataset of customer feedback "
-        "to gain a broader understanding of customer sentiment, identify recurring topics "
-        "and uncover patterns that may support informed business decisions."
+        "This is a customer feedback tool. It helps businesses understand what their customers "
+        "think by reading written reviews. It sorts each review into one of three groups: "
+        "**Positive** (happy), **Neutral** (mixed or in-between) and **Negative** (unhappy).\n\n"
+        "You can check a single review, or upload a whole file of reviews to see how customers "
+        "feel overall, which words come up most often in happy and unhappy reviews, and which "
+        "reviews you should read first."
     )
 
-    st.subheader("How does the model work?")
+    st.markdown("### How does it work?")
     st.write(
-        "The sentiment analysis model was trained on approximately 393,000 real-world "
-        "product reviews with ratings ranging from 1 to 5 stars. During training, reviews "
-        "rated 4 or 5 stars were categorized as Positive, reviews rated 3 stars as Neutral, "
-        "and reviews rated 1 or 2 stars as Negative.\n\n"
-        "By learning from these examples, the model identifies linguistic patterns, words "
-        "and expressions commonly associated with different sentiment categories. When a "
-        "new review is submitted, the model analyzes its text and predicts the sentiment "
-        "category based on the patterns it learned during training.\n\n"
-        "Although the model can recognize patterns in language, it does not interpret "
-        "reviews or understand context in the same way a human reader does. Its predictions "
-        "are based on learned patterns rather than human understanding."
+        "The app learned from about 393,000 real product reviews that customers had already rated "
+        "from 1 to 5 stars. Reviews with 4 or 5 stars were treated as Positive, 3 stars as Neutral, "
+        "and 1 or 2 stars as Negative.\n\n"
+        "From these examples, the app learned which words and phrases usually go with each feeling, "
+        "such as “love it”, “not good” or “waste of money”. When you give it a new review, it looks "
+        "for the same patterns in the wording and picks the closest group.\n\n"
+        "It does not understand a review the way a person does. It recognizes patterns, "
+        "so it can make mistakes."
     )
 
-    st.subheader("Model performance and reliability")
+    st.markdown("### How reliable is it?")
     st.write(
-        "The model was evaluated on approximately 78,700 reviews that were not used during "
-        "training. It achieved an overall accuracy of approximately **88%**, meaning it "
-        "correctly classified around 88 out of every 100 reviews in the evaluation dataset.\n\n"
-        "The model performs particularly well in identifying Positive and Negative sentiment. "
-        "However, Neutral sentiment remains more challenging because reviews in this category "
-        "often contain a combination of positive and negative opinions, subtle expressions "
-        "or ambiguous language.\n\n"
-        "For this reason, Neutral classifications should be interpreted with care, and "
-        "individual reviews may require manual assessment to confirm their meaning."
+        "We tested the app on about 78,700 reviews it had never seen before. It labeled about "
+        "**88 out of every 100** correctly.\n\n"
+        "It is very good at spotting positive reviews, and good at spotting negative ones. "
+        "Neutral reviews are the hardest, because they often mix praise and complaints, so the app "
+        "gets them wrong much more often. Treat a Neutral label as a hint, and read those reviews "
+        "yourself."
     )
 
-    st.subheader("Understanding confidence scores")
+    st.markdown("### What does the confidence percentage mean?")
     st.write(
-        "Each prediction is accompanied by a confidence score that indicates the model's "
-        "estimated confidence in its assigned sentiment category.\n\n"
-        "Higher confidence scores generally indicate that the review contains patterns "
-        "strongly associated with the predicted sentiment, while lower scores may indicate "
-        "ambiguous, mixed or less familiar wording.\n\n"
-        "These scores should be interpreted as an indication of the model's prediction "
-        "confidence rather than a guarantee of accuracy. A confident prediction can still "
-        "be incorrect."
+        "Each result comes with a confidence percentage. It shows how sure the app is about its answer.\n\n"
+        "A high number usually means the review used clear wording. A low number means the review is "
+        "mixed or unclear, so it is worth reading yourself. It is a guide, not a guarantee, and a "
+        "confident answer can still be wrong."
     )
 
-    st.subheader("Limitations and considerations")
-    st.write(
-        "- **Language support:** The model is primarily designed to analyze customer reviews written in English.\n\n"
-        "- **Context and sarcasm:** Sarcasm, irony, implicit meanings and context-dependent expressions may affect classification accuracy.\n\n"
-        "- **Short or ambiguous reviews:** Reviews containing limited information or unclear wording may be more difficult to classify reliably.\n\n"
-        "- **Mixed opinions:** Reviews combining praise and criticism may not be fully represented by a single sentiment label.\n\n"
-        "- **Purpose of analysis:** The application is intended to support customer feedback analysis, identify sentiment patterns and help users prioritize reviews. Its predictions should complement, rather than replace, human judgment."
+    st.markdown("### Good to know")
+    st.markdown(
+        "- **Language:** it works best on reviews written in English.\n"
+        "- **Sarcasm:** it can be fooled by sarcasm, such as “Great, it broke after one day”.\n"
+        "- **Short or unclear reviews:** a few words give the app very little to go on.\n"
+        "- **Mixed opinions:** one label cannot fully describe a review that both praises and criticizes.\n"
+        "- **Purpose:** the app supports your own judgment and does not replace it."
     )
 
-    st.subheader("Data privacy")
+    st.markdown("### Your data")
     st.write(
-        "Customer reviews submitted for analysis are not stored in a persistent database "
-        "or permanently retained by the application. The text is processed to generate "
-        "sentiment predictions and related analysis results, without maintaining a permanent "
-        "collection of the submitted reviews."
+        "The app does not save the reviews you paste or upload to a file or database. "
+        "They are only processed in the app's temporary memory to produce your results."
     )
