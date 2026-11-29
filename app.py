@@ -97,6 +97,34 @@ button[kind="primary"]:hover, button[data-testid="stBaseButton-primary"]:hover {
 
 /* Section headings in silver */
 h2, h3 { color: #D9DADC; }
+
+/* ---------- Phones and small screens ---------- */
+@media (max-width: 640px) {
+    /* less empty space on the sides, so the content gets more room */
+    .block-container { padding: 1rem 0.9rem 3rem; }
+
+    /* smaller banner */
+    .hero { padding: 18px 18px; border-left-width: 6px; border-radius: 12px; margin-bottom: 18px; }
+    .hero h1 { font-size: 1.55rem; }
+    .hero p  { font-size: 0.98rem; }
+
+    /* tabs: slightly smaller text so all three fit */
+    button[data-baseweb="tab"] { padding-left: 0.6rem; padding-right: 0.6rem; }
+    button[data-baseweb="tab"] p { font-size: 0.95rem; }
+
+    /* the main button and the download buttons fill the width, easy to tap */
+    button[kind="primary"], button[data-testid="stBaseButton-primary"] { width: 100%; }
+    [data-testid="stDownloadButton"] button { width: 100%; }
+
+    /* result card: smaller face and text */
+    .result-card { gap: 14px; padding: 16px 18px; }
+    .result-emoji { font-size: 2.6rem; }
+    .result-label { font-size: 1.5rem; }
+    .result-conf  { font-size: 0.95rem; }
+
+    /* summary cards: a bit tighter */
+    [data-testid="stMetric"] { padding: 12px 14px; }
+}
 </style>
 """, unsafe_allow_html=True)
 
@@ -156,7 +184,8 @@ def read_uploaded(file):
 def render_file_tab():
     # Everything inside the "Analyze a file" tab. Using "return" here (instead of st.stop)
     # ends only this tab, so the other tabs still show.
-    st.write("Upload a JSON or CSV file with one review per row. "
+    st.write("Upload a file of customer reviews, with one review per row. "
+             "CSV files (a spreadsheet saved as .csv) and JSON files both work. "
              "The app finds the review column for you.")
 
     # Offer the small sample file so a visitor with no data can try the app
@@ -285,15 +314,71 @@ with tab_file:
 
 # ---------------- Tab 3: about ----------------
 with tab_about:
-    st.write("""
-**How it works.** Reviews are cleaned (lowercase, no HTML or punctuation), converted to numbers with TF-IDF
-(single words and word pairs), and classified by a calibrated linear SVM trained on about 393,000
-unique Amazon food reviews. 4-5 stars were treated as positive, 3 as neutral and 1-2 as negative.
+    st.subheader("About the Application")
+    st.write(
+        "This application is a customer feedback analysis tool designed to help businesses "
+        "understand customer opinions, satisfaction levels and recurring concerns through "
+        "written reviews. It uses Natural Language Processing (NLP) and machine learning "
+        "to classify customer feedback into three sentiment categories: **Positive, Neutral "
+        "and Negative**.\n\n"
+        "Users can analyze individual reviews or upload a dataset of customer feedback "
+        "to gain a broader understanding of customer sentiment, identify recurring topics "
+        "and uncover patterns that may support informed business decisions."
+    )
 
-**How accurate is it?** On 78,716 unseen reviews: accuracy 87.7%, macro F1 0.70.
-Positive and negative reviews are found reliably. Neutral (mixed) reviews are the hardest class (F1 about 0.41),
-because 3-star reviews contain both praise and complaints.
+    st.subheader("How does the model work?")
+    st.write(
+        "The sentiment analysis model was trained on approximately 393,000 real-world "
+        "product reviews with ratings ranging from 1 to 5 stars. During training, reviews "
+        "rated 4 or 5 stars were categorized as Positive, reviews rated 3 stars as Neutral, "
+        "and reviews rated 1 or 2 stars as Negative.\n\n"
+        "By learning from these examples, the model identifies linguistic patterns, words "
+        "and expressions commonly associated with different sentiment categories. When a "
+        "new review is submitted, the model analyzes its text and predicts the sentiment "
+        "category based on the patterns it learned during training.\n\n"
+        "Although the model can recognize patterns in language, it does not interpret "
+        "reviews or understand context in the same way a human reader does. Its predictions "
+        "are based on learned patterns rather than human understanding."
+    )
 
-**Limits.** The model learned from product reviews, so it works best on similar text. Sarcasm, very short
-messages and other languages may be misjudged. The confidence value is a score, not an exact probability.
-""")
+    st.subheader("Model performance and reliability")
+    st.write(
+        "The model was evaluated on approximately 78,700 reviews that were not used during "
+        "training. It achieved an overall accuracy of approximately **88%**, meaning it "
+        "correctly classified around 88 out of every 100 reviews in the evaluation dataset.\n\n"
+        "The model performs particularly well in identifying Positive and Negative sentiment. "
+        "However, Neutral sentiment remains more challenging because reviews in this category "
+        "often contain a combination of positive and negative opinions, subtle expressions "
+        "or ambiguous language.\n\n"
+        "For this reason, Neutral classifications should be interpreted with care, and "
+        "individual reviews may require manual assessment to confirm their meaning."
+    )
+
+    st.subheader("Understanding confidence scores")
+    st.write(
+        "Each prediction is accompanied by a confidence score that indicates the model's "
+        "estimated confidence in its assigned sentiment category.\n\n"
+        "Higher confidence scores generally indicate that the review contains patterns "
+        "strongly associated with the predicted sentiment, while lower scores may indicate "
+        "ambiguous, mixed or less familiar wording.\n\n"
+        "These scores should be interpreted as an indication of the model's prediction "
+        "confidence rather than a guarantee of accuracy. A confident prediction can still "
+        "be incorrect."
+    )
+
+    st.subheader("Limitations and considerations")
+    st.write(
+        "- **Language support:** The model is primarily designed to analyze customer reviews written in English.\n\n"
+        "- **Context and sarcasm:** Sarcasm, irony, implicit meanings and context-dependent expressions may affect classification accuracy.\n\n"
+        "- **Short or ambiguous reviews:** Reviews containing limited information or unclear wording may be more difficult to classify reliably.\n\n"
+        "- **Mixed opinions:** Reviews combining praise and criticism may not be fully represented by a single sentiment label.\n\n"
+        "- **Purpose of analysis:** The application is intended to support customer feedback analysis, identify sentiment patterns and help users prioritize reviews. Its predictions should complement, rather than replace, human judgment."
+    )
+
+    st.subheader("Data privacy")
+    st.write(
+        "Customer reviews submitted for analysis are not stored in a persistent database "
+        "or permanently retained by the application. The text is processed to generate "
+        "sentiment predictions and related analysis results, without maintaining a permanent "
+        "collection of the submitted reviews."
+    )
